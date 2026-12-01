@@ -3,10 +3,12 @@ import re
 from fastapi import HTTPException, status, Body, APIRouter
 from pydantic import BaseModel, Field
 
+from config import get_settings
 from repositories.product_repository import (create_products as create_product_db,
                                              get_all_products, update_products, delete_products, get_product_by_name,
                                              get_product_by_category,
                                              increase_stock, decrease_stock, get_product_low_stock)
+from services.email_service import send_low_stock_email
 
 router = APIRouter(tags=["Products"])
 
@@ -210,7 +212,7 @@ def decrease_stock_route(product_id: int, quantity_to_decrease: int):
 # Find products with low stock.
 @router.get("/products/low-stock/items", status_code=status.HTTP_200_OK)
 def get_product_low_stock_route() -> LowStockResponse:
-    product_low_stock = get_product_low_stock()
+    product_low_stock = get_product_low_stock(get_settings().low_stock_limit)
 
     if not product_low_stock:
         raise HTTPException(
@@ -226,6 +228,7 @@ def get_product_low_stock_route() -> LowStockResponse:
             "stock_quantity": product["stock_quantity"],
             "category": product["category"]
         })
+    send_low_stock_email(products)
 
     return LowStockResponse(
         message="Low-stock products retrieved successfully",
