@@ -1,5 +1,7 @@
 import sqlite3
+
 from database import get_db_connection
+
 
 def create_products(product_name):
     connection = get_db_connection()
@@ -35,6 +37,7 @@ def create_products(product_name):
     finally:
         connection.close()
 
+
 def get_all_products():
     connection = get_db_connection()
     connection.row_factory = sqlite3.Row
@@ -45,13 +48,14 @@ def get_all_products():
                        """)
         all_products = cursor.fetchall()
         if all_products is None:
-            return[]
+            return []
         cursor.close()
         return all_products
     finally:
         connection.close()
 
-def update_products(product_id,product_name):
+
+def update_products(product_id, product_name):
     connection = get_db_connection()
     try:
         cursor = connection.cursor()
@@ -74,6 +78,7 @@ def update_products(product_id,product_name):
     finally:
         connection.close()
 
+
 def delete_products(product_id):
     connection = get_db_connection()
     try:
@@ -91,6 +96,7 @@ def delete_products(product_id):
 
     finally:
         connection.close()
+
 
 def get_product_by_name(product_name):
     connection = get_db_connection()
@@ -111,6 +117,7 @@ def get_product_by_name(product_name):
     finally:
         connection.close()
 
+
 def get_product_by_category(category_name: str):
     connection = get_db_connection()
     try:
@@ -130,8 +137,8 @@ def get_product_by_category(category_name: str):
     finally:
         connection.close()
 
-def increase_stock(product_id: int, quantity_to_add: int):
 
+def increase_stock(product_id: int, quantity_to_add: int):
     connection = get_db_connection()
 
     try:
@@ -155,7 +162,6 @@ def increase_stock(product_id: int, quantity_to_add: int):
 
 
 def decrease_stock(product_id: int, quantity_to_decrease: int):
-
     connection = get_db_connection()
 
     try:
@@ -179,8 +185,7 @@ def decrease_stock(product_id: int, quantity_to_decrease: int):
         connection.close()
 
 
-def get_product_low_stock():
-
+def get_product_low_stock(low_stock):
     connection = get_db_connection()
     connection.row_factory = sqlite3.Row
 
@@ -189,8 +194,8 @@ def get_product_low_stock():
 
         cursor.execute("""
             SELECT * FROM Products
-            WHERE stock_quantity <= 5
-        """)
+            WHERE stock_quantity <= ?
+        """, (low_stock,))
 
         product_low_stock = cursor.fetchall()
 
@@ -198,5 +203,3 @@ def get_product_low_stock():
 
     finally:
         connection.close()
-
-
